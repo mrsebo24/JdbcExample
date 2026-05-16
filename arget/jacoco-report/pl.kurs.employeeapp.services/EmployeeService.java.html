@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="pl"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EmployeeService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">EmployeeApp</a> &gt; <a href="index.source.html" class="el_package">pl.kurs.employeeapp.services</a> &gt; <span class="el_source">EmployeeService.java</span></div><h1>EmployeeService.java</h1><pre class="source lang-java linenums">package pl.kurs.employeeapp.services;
+
+
+import pl.kurs.employeeapp.models.Employee;
+import pl.kurs.employeeapp.models.Position;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Optional;
+
+public class EmployeeService {
+
+    private Connection connection;
+
+<span class="nc" id="L16">    public EmployeeService(Connection connection) {</span>
+<span class="nc" id="L17">        this.connection = connection;</span>
+<span class="nc" id="L18">    }</span>
+
+    //- zatrudniająca pracownika,
+    public void add(Employee employee){
+        try(
+<span class="nc" id="L23">                PreparedStatement preparedStatement = connection.prepareStatement(&quot;INSERT INTO employee_app.employee(first_name, last_name, position, salary, is_fired) values(?,?,?,?,?)&quot;)</span>
+                ){
+<span class="nc" id="L25">            preparedStatement.setString(1, employee.getFirstName());</span>
+<span class="nc" id="L26">            preparedStatement.setString(2, employee.getLastName());</span>
+<span class="nc" id="L27">            preparedStatement.setString(3, employee.getPosition().toString());</span>
+<span class="nc" id="L28">            preparedStatement.setDouble(4, employee.getSalary());</span>
+<span class="nc bnc" id="L29" title="All 2 branches missed.">            preparedStatement.setInt(5, employee.isFired() ? 1 : 0);</span>
+<span class="nc" id="L30">            preparedStatement.executeUpdate();</span>
+<span class="nc" id="L31">        } catch (SQLException e) {</span>
+<span class="nc" id="L32">            e.printStackTrace();</span>
+<span class="nc" id="L33">        }</span>
+<span class="nc" id="L34">    }</span>
+    //-zwalniającą pracownika (soft delete),
+    public boolean fireEmployee(int id){
+<span class="nc" id="L37">        int executeResult = 2;</span>
+        try (
+<span class="nc" id="L39">                PreparedStatement preparedStatement = connection.prepareStatement(&quot;UPDATE employee_app.employee SET is_fired = ? WHERE id = ?&quot;)</span>
+                ){
+<span class="nc" id="L41">            preparedStatement.setInt(1, 1);</span>
+<span class="nc" id="L42">            preparedStatement.setInt(2, id);</span>
+<span class="nc" id="L43">            executeResult = preparedStatement.executeUpdate();</span>
+<span class="nc" id="L44">        } catch (SQLException e) {</span>
+<span class="nc" id="L45">            e.printStackTrace();</span>
+<span class="nc" id="L46">        }</span>
+<span class="nc" id="L47">        boolean result = false;</span>
+<span class="nc bnc" id="L48" title="All 2 branches missed.">        if(executeResult == 1){</span>
+<span class="nc" id="L49">            result = true;</span>
+        }
+<span class="nc" id="L51">        return result;</span>
+    }
+    //- zmieniającą pensję
+    public boolean setSalary(int id, double salary){
+<span class="nc" id="L55">        int executeResult = 2;</span>
+        try(
+<span class="nc" id="L57">                PreparedStatement preparedStatement = connection.prepareStatement(&quot;UPDATE employee_app.employee SET salary = ? WHERE id = ?&quot;)</span>
+                ) {
+<span class="nc" id="L59">            preparedStatement.setDouble(1, salary);</span>
+<span class="nc" id="L60">            preparedStatement.setInt(2, id);</span>
+<span class="nc" id="L61">            executeResult = preparedStatement.executeUpdate();</span>
+<span class="nc" id="L62">        } catch (SQLException e) {</span>
+<span class="nc" id="L63">            e.printStackTrace();</span>
+<span class="nc" id="L64">        }</span>
+<span class="nc" id="L65">        boolean result = false;</span>
+<span class="nc bnc" id="L66" title="All 2 branches missed.">        if(executeResult == 1){</span>
+<span class="nc" id="L67">            result = true;</span>
+        }
+<span class="nc" id="L69">        return result;</span>
+    }
+    //-awansującą pracownika;
+    public boolean employeePromotion(int id) {
+<span class="nc" id="L73">        Optional&lt;Employee&gt; dataResult = findById(id);</span>
+<span class="nc" id="L74">        boolean result = false;</span>
+<span class="nc bnc" id="L75" title="All 2 branches missed.">        if(dataResult.isPresent()) {</span>
+<span class="nc" id="L76">            Employee employee = dataResult.orElseThrow();</span>
+<span class="nc" id="L77">            int positionIndex = employee.getPosition().ordinal();</span>
+<span class="nc" id="L78">            int positionLength = Position.values().length;</span>
+<span class="nc bnc" id="L79" title="All 2 branches missed.">            if ((positionIndex + 1) &lt;= positionLength - 1) {</span>
+<span class="nc" id="L80">                Position position = Position.values()[positionIndex + 1];</span>
+                try (
+<span class="nc" id="L82">                        PreparedStatement preparedStatement = connection.prepareStatement(&quot;UPDATE employee_app.employee SET position = ? WHERE id = ?&quot;)</span>
+                ) {
+<span class="nc" id="L84">                    preparedStatement.setString(1, position.toString());</span>
+<span class="nc" id="L85">                    preparedStatement.setInt(2, id);</span>
+<span class="nc" id="L86">                    preparedStatement.executeUpdate();</span>
+<span class="nc" id="L87">                    result = true;</span>
+<span class="nc" id="L88">                } catch (SQLException e) {</span>
+<span class="nc" id="L89">                    e.printStackTrace();</span>
+<span class="nc" id="L90">                }</span>
+            }
+        }
+<span class="nc" id="L93">        return  result;</span>
+    }
+    //- wyszukującą pracownika po id.
+    public Optional&lt;Employee&gt; findById(int id){
+<span class="nc" id="L97">        Optional&lt;Employee&gt; result = Optional.empty();</span>
+        try (
+<span class="nc" id="L99">                PreparedStatement preparedStatement = connection.prepareStatement(&quot;SELECT * FROM employee_app.employee WHERE id = ?&quot;)</span>
+                ){
+<span class="nc" id="L101">            preparedStatement.setInt(1, id);</span>
+            try (
+<span class="nc" id="L103">                    ResultSet resultSet = preparedStatement.executeQuery();</span>
+            ){
+<span class="nc bnc" id="L105" title="All 2 branches missed.">                if(resultSet.next()){</span>
+<span class="nc" id="L106">                    result = Optional.of(new Employee(resultSet.getString(2),</span>
+<span class="nc" id="L107">                            resultSet.getString(3),</span>
+<span class="nc" id="L108">                            Position.valueOf(resultSet.getString(4)),</span>
+<span class="nc" id="L109">                            resultSet.getDouble(5),</span>
+<span class="nc" id="L110">                            resultSet.getBoolean(6)));</span>
+                }
+            }
+<span class="nc" id="L113">        } catch (SQLException e) {</span>
+<span class="nc" id="L114">            e.printStackTrace();</span>
+<span class="nc" id="L115">        }</span>
+<span class="nc" id="L116">        return result;</span>
+    }
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

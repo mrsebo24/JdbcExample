@@ -1,0 +1,12 @@
+Podsumowanie:
+Praca domowa_1:
+Napisz program do zarządzania pracownikami:
+Pracownik (imię, nazwisko, stanowisko(enum(stażysta, junior dev, mid dev, senior dev, lead dev )), pensja, zwolniony(boolean))
+Napisz serwis, który będzie posiadał metody:
+- zatrudniająca pracownika,
+-zwalniającą pracownika (soft delete),
+- zmieniającą pensję
+-awansującą pracownika;
+- wyszukującą pracownika po id.
+Oczywiście wszelkie zmiany muszą zachodzić w bazie danych.
+CREATE TABLE employee(id bigint PRIMARY KEY AUTO_INCREMENT, first_name varchar(30), last_name varchar(30), position enum('INTERN', 'JUNIOR_DEV', 'MID_DEV', 'SENIOR_DEV', 'LEAD_DEV'), salary decimal, is_fired boolean);
